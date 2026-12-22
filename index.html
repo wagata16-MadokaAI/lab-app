@@ -139,7 +139,7 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin
   <nav class="tabs" aria-label="画面の切り替え">
     <button type="button" id="tab-list" data-go="list">提案</button>
     <button type="button" id="tab-req" data-go="req">製作依頼<span class="cnt" id="reqCnt" hidden></span></button>
-    <button type="button" id="tab-doc" data-go="doc" hidden>設備メモ</button>
+    <span id="docTabs" style="display:contents"></span>
   </nav>
   <button type="button" class="me" id="me">名前を入れる</button>
 </div></header>
@@ -230,7 +230,7 @@ function api(fn, arg) {
 }
 
 /* ---- 状態 ---- */
-var DATA = [], DOC = "", UPDATED = "", S = { likes: {}, comments: [], requests: [], statuses: [] };
+var DATA = [], DOCS = [], UPDATED = "", S = { likes: {}, comments: [], requests: [], statuses: [] };
 var F = { month: "all", aud: "all", tech: "all", rs: "all" }, thumbs = {}, imgs = {}, busy = false;
 function me() { try { return JSON.parse(store.get("labWho") || "null"); } catch (_) { return null; } }
 function fmt(ms) { var d = new Date(Number(ms)); return (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
@@ -270,7 +270,7 @@ function listView() {
     (items.length ? '<div class="grid">' + items.map(function (c) {
       return '<button type="button" class="card" data-tech="' + esc(c.tech) + '" data-open="' + c.id + '"><img data-th="' + c.id + '" alt="' + esc(c.alt) + '" width="520" height="390">' +
         '<span class="b"><span class="no">' + esc(c.month) + " <b>No." + c.id.slice(-2) + "</b></span><h3>" + esc(c.title) + '</h3><span class="meta"><span class="tag">' + esc(c.aud) + '</span><span class="tag">' + esc(c.techName) + "</span>" +
-        (c.foil ? '<span class="tag foil">箔（設備検討中）</span>' : "") + badges(c) + "</span></span></button>"; }).join("") + "</div>"
+        (c.foil ? '<span class="tag foil">箔</span>' : "") + badges(c) + "</span></span></button>"; }).join("") + "</div>"
       : '<p class="empty">この条件の案はまだありません。絞り込みを「すべて」に戻してください。</p>');
 }
 function dept(d) { return /要確認/.test(d) ? '<span class="q">担当部署 要確認</span>' : esc(d); }
@@ -311,10 +311,11 @@ function reqView() {
 }
 function render() {
   var h = location.hash.slice(1) || "list", card = DATA.filter(function (c) { return "p-" + c.id === h; })[0];
-  $("#app").innerHTML = card ? detailView(card) : h === "req" ? reqView() : h === "doc" && DOC ? '<div class="head"><h1>設備メモ</h1></div><div class="doc">' + DOC + "</div>" : listView();
-  ["list", "req", "doc"].forEach(function (t) { $("#tab-" + t).removeAttribute("aria-current"); });
-  $("#tab-" + (h === "req" ? "req" : h === "doc" && DOC ? "doc" : "list")).setAttribute("aria-current", "page");
-  $("#tab-doc").hidden = !DOC;
+  var doc = DOCS.filter(function (d) { return "d-" + d.id === h; })[0];
+  $("#app").innerHTML = card ? detailView(card) : h === "req" ? reqView() : doc ? '<div class="head"><h1>' + esc(doc.title) + '</h1></div><div class="doc">' + doc.html + "</div>" : listView();
+  $("#docTabs").innerHTML = DOCS.map(function (d) { return '<button type="button" data-go="d-' + esc(d.id) + '"' + (doc === d ? ' aria-current="page"' : "") + ">" + esc(d.title) + "</button>"; }).join("");
+  ["list", "req"].forEach(function (t) { $("#tab-" + t).removeAttribute("aria-current"); });
+  if (!doc) $("#tab-" + (h === "req" ? "req" : "list")).setAttribute("aria-current", "page");
   var open = S.requests.filter(function (r) { return r.status === "依頼中"; }).length; $("#reqCnt").hidden = !open; $("#reqCnt").textContent = open;
   var w = me(); $("#me").textContent = w ? w.name + (w.dept ? "（" + w.dept + "）" : "") : "名前を入れる";
   $("#foot").textContent = "社内用です。画面の写真やデータを、社外に出さないでください。" + (UPDATED ? "　案の更新：" + UPDATED : "");
@@ -387,7 +388,7 @@ $("#whoDept").innerHTML = DEPTS.map(function (x) { return "<option>" + x + "</op
 /* ---- はじめ ---- */
 function load() {
   api("labData").then(function (r) {
-    DATA = (r.data && r.data.cards) || []; DOC = (r.data && r.data.doc) || ""; UPDATED = (r.data && r.data.updated) || ""; S = r.state || S; render();
+    DATA = (r.data && r.data.cards) || []; DOCS = (r.data && r.data.docs) || (r.data && r.data.doc ? [{ id: "foil", title: "設備メモ", html: r.data.doc }] : []); UPDATED = (r.data && r.data.updated) || ""; S = r.state || S; render();
   }).catch(function (e) { $("#app").innerHTML = '<p id="load">' + esc(navigator.onLine ? "読み込めませんでした：" + e.message : "インターネットにつながっていません。つながったら自動で読み直します。") + '</p><p style="text-align:center"><button type="button" class="btn p" onclick="location.reload()">読み直す</button></p>'; });
 }
 addEventListener("online", function () { if (!DATA.length) load(); });
