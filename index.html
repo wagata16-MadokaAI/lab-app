@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>まどかAIラボ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2347">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AIラボ"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<script>window.APP_CFG={"api": "https://script.google.com/macros/s/AKfycbwRkU6xP0jX7bQSNDN4E317bdf3gZcE45CIK5r-JneC-PEndRbDe7zi0X3P0AngMasG/exec", "login": "https://script.google.com/macros/s/AKfycbzmyY5XKzBmmtjSZ5VObuTdCgMAUT14yukVKUQA06BoPGi1HvzoB4p5dwis2IGi1q_d/exec", "loginCo": "https://script.google.com/a/macros/spmadoka.co.jp/s/AKfycbzmyY5XKzBmmtjSZ5VObuTdCgMAUT14yukVKUQA06BoPGi1HvzoB4p5dwis2IGi1q_d/exec"};</script>
+<style>
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --surface-2:#e7ebf1; --ink:#16202e; --ink-soft:#4a5566; --line:#d6dce5;
+  --bar:#0b2347; --bar-ink:#ffffff; --bar-soft:rgba(255,255,255,.72); --bar-line:rgba(255,255,255,.18);
+  --accent:#35c3b0; --accent-ink:#0d6e62; --on-accent:#071628; --warn-bg:#fff4ea; --warn-line:#ff8a3d; --draw:#102f5e; --grid:rgba(16,47,94,.09);
+  --go:#e8590c; --t-laser:#ff8a3d; --t-braille:#8f7cf6; --t-mrb:#35c3b0; --t-print:#ff5c8a; --t-secondary:#f2c14e;
+  --ja:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --bg:#071628; --surface:#0f2440; --surface-2:#17304f; --ink:#eef2f8; --ink-soft:#a9b6c8; --line:#27405f;
+  --bar:#050f1d; --accent-ink:#7fe0d2; --warn-bg:#3a2a16; --draw:#cfe0f5; --grid:rgba(207,224,245,.08); color-scheme:dark } }
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ja);font-size:16px;line-height:1.8;-webkit-text-size-adjust:100%}
+h1,h2,h3,p,ul,ol,figure,dl{margin:0;padding:0}ul,ol{list-style:none}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{position:sticky;top:0;z-index:9;background:var(--bar);color:var(--bar-ink);padding-top:env(safe-area-inset-top,0px)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding-block:8px}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
+.brand b{font-size:1.15rem;font-weight:800;letter-spacing:.04em}
+.brand span{font-size:.72rem;font-weight:700;background:var(--go);color:#fff;padding:0 8px;border-radius:3px}
+.tabs{display:flex;gap:2px;overflow-x:auto}
+.tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;color:var(--bar-soft);padding:8px 12px;min-height:44px;font-weight:700}
+.tabs button[aria-current="page"]{color:var(--bar-ink);border-bottom-color:var(--accent)}
+.tabs .cnt{background:var(--go);color:#fff;border-radius:999px;font-size:.72rem;padding:0 7px;margin-left:5px}
+.me{background:none;border:1px solid var(--bar-line);border-radius:999px;color:var(--bar-ink);padding:5px 14px;min-height:38px;font-size:.85rem;font-weight:700}
+.head{padding-block:20px 4px}
+.head h1{font-size:clamp(1.35rem,3vw,1.8rem);font-weight:800;line-height:1.4}
+.head p{color:var(--ink-soft);max-width:46em}
+.filters{display:flex;flex-direction:column;gap:8px;padding-block:14px}
+.frow{display:flex;gap:8px;align-items:center;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.frow::-webkit-scrollbar{display:none}
+.frow>span{font-size:.78rem;font-weight:700;color:var(--ink-soft);flex:none;width:4.6em}
+.chip{flex:none;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 16px;min-height:40px;font-size:.9rem;font-weight:700}
+.chip[aria-pressed="true"]{background:var(--bar);border-color:var(--bar);color:var(--bar-ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px;padding-block:6px 40px}
+.card{--t:var(--accent);background:var(--surface);border:0;padding:0;text-align:left;display:flex;flex-direction:column;border-top:4px solid var(--t);min-width:0;border-radius:0 0 10px 10px;overflow:hidden}
+.card img,.ph img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:var(--surface-2)}
+.card .b{padding:14px 16px 18px;display:flex;flex-direction:column;gap:6px}
+.no{font-size:.82rem;font-weight:700;color:var(--ink-soft)}
+.no b{background:var(--t);color:#071628;padding:0 7px;margin-left:6px}
+.card h3{font-size:1.06rem;font-weight:800;line-height:1.5}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:.75rem;font-weight:700;padding:1px 9px;background:var(--surface-2);color:var(--ink-soft)}
+.tag.foil{background:var(--warn-bg);color:var(--ink);border:1px solid var(--warn-line)}
+.tag.rq{background:var(--go);color:#fff}.tag.lk{background:var(--accent);color:var(--on-accent)}
+.empty{padding:40px 0;color:var(--ink-soft)}
+[data-tech="laser"]{--t:var(--t-laser)}[data-tech="braille"]{--t:var(--t-braille)}[data-tech="mrb"]{--t:var(--t-mrb)}[data-tech="print"]{--t:var(--t-print)}[data-tech="secondary"]{--t:var(--t-secondary)}
+.back{background:none;border:0;color:var(--accent-ink);font-weight:700;padding:14px 0;min-height:44px}
+.detail{--t:var(--accent);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;padding-bottom:24px;align-items:start}
+.cap{font-size:.78rem;color:var(--ink-soft);margin-top:6px}
+.detail h2{font-size:clamp(1.35rem,2.8vw,1.9rem);font-weight:800;line-height:1.4;margin:6px 0 12px}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{background:var(--surface);border:1px solid var(--line);padding:10px 18px;min-height:46px;font-weight:700;border-radius:8px}
+.btn.go{background:var(--go);border-color:var(--go);color:#fff;font-size:1.05rem;padding:12px 22px;min-height:52px}
+.btn.p{background:var(--bar);border-color:var(--bar);color:var(--bar-ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.box{background:var(--surface);border-top:4px solid var(--t,var(--accent));padding:22px;margin-bottom:24px;display:grid;gap:14px}
+.box h3{font-size:1rem;font-weight:800}
+.inside{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.full{grid-column:1/-1}
+.draw{color:var(--draw);border:1px solid var(--line);padding:10px 24px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:14px 14px}
+.draw svg{display:block;width:100%;height:auto}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.92rem;margin-top:10px}
+.kv dt{color:var(--ink-soft);font-weight:700}.kv dd{margin:0}
+.spec li{font-size:.92rem;padding:5px 0;border-bottom:1px dashed var(--line)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-size:.78rem;color:var(--ink-soft);white-space:nowrap}
+.q{background:var(--warn-bg);border:1px solid var(--warn-line);padding:0 6px;white-space:nowrap;font-size:.82rem;font-weight:700}
+.notes li{font-size:.92rem;padding-left:1.1em;text-indent:-1.1em}.notes li::before{content:"・"}
+.warn{background:var(--warn-bg);border-left:4px solid var(--warn-line);padding:10px 14px;font-size:.9rem}
+.doc{padding-block:8px 48px;display:grid;gap:22px}
+.sec{background:var(--surface);padding:22px;border-top:4px solid var(--t-print)}
+.sec h2{font-size:1.15rem;font-weight:800;margin-bottom:10px}
+.sec p,.sec li{max-width:46em}
+.sec ul li{padding-left:1.1em;text-indent:-1.1em}.sec ul li::before{content:"・"}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0}
+.flow li{background:var(--surface-2);padding:12px 14px}.flow b{display:block;color:var(--accent-ink);font-size:.8rem}
+.likerow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.like{background:var(--surface);border:2px solid var(--accent);padding:8px 18px;min-height:46px;font-weight:800;border-radius:999px}
+.like[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.who,.hint{font-size:.85rem;color:var(--ink-soft)}
+.cm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.cm .nm{font-size:.82rem;font-weight:700}.cm .nm span{font-weight:400;color:var(--ink-soft);margin-left:8px}
+.cm p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.95rem;grid-column:1}
+.cm button{background:none;border:0;color:var(--ink-soft);font-size:.8rem;text-decoration:underline;min-height:36px;grid-row:1/3;grid-column:2}
+.cform{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+textarea,input[type=text],input[type=url],select{background:var(--bg);border:1px solid var(--line);padding:10px 12px;width:100%;border-radius:6px;min-height:46px}
+textarea{min-height:84px;resize:vertical}
+.rq{background:var(--surface);border-left:6px solid var(--line);padding:14px 16px;display:grid;gap:4px;border-radius:0 8px 8px 0}
+.rq[data-s="依頼中"]{border-left-color:var(--go)}.rq[data-s="検討中"]{border-left-color:#f2c14e}.rq[data-s="試作中"]{border-left-color:#8f7cf6}.rq[data-s="完成"]{border-left-color:var(--accent)}
+.rq h4{margin:0;font-size:1.02rem;font-weight:800;line-height:1.5}
+.rq .st{font-size:.78rem;font-weight:800;padding:1px 10px;border-radius:999px;background:var(--surface-2);margin-right:8px}
+.rq[data-s="依頼中"] .st{background:var(--go);color:#fff}.rq[data-s="完成"] .st{background:var(--accent);color:var(--on-accent)}
+.rq .m{font-size:.85rem;color:var(--ink-soft)}.rq .memo{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.93rem}
+.rq .rep{background:var(--surface-2);padding:8px 12px;font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:6px}
+.rq .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.rq .act button{background:none;border:1px solid var(--line);border-radius:6px;padding:6px 14px;min-height:40px;font-size:.88rem;font-weight:700}
+.rlist{display:grid;gap:12px;padding-block:6px 40px}
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(7,22,40,.6)}
+dialog form{padding:22px;display:grid;gap:12px}
+dialog h3{font-size:1.15rem;font-weight:800}
+dialog label{display:grid;gap:2px;font-size:.85rem;font-weight:700}
+dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+dialog .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.err{color:#c2300a;font-size:.88rem;font-weight:700}
+.foot{color:var(--ink-soft);font-size:.8rem;padding-bottom:32px}
+#load{padding:60px 0;color:var(--ink-soft);text-align:center}
+#applogin[hidden]{display:none!important}
+#applogin{position:fixed;inset:0;z-index:99;background:rgba(7,22,40,.94);display:flex;align-items:center;justify-content:center;padding:24px}
+#applogin .b{background:#fff;color:#1B2230;border-radius:18px;padding:28px 24px;max-width:400px;width:100%;text-align:center}
+#applogin .logo{width:64px;height:64px;margin:0 auto 10px;border-radius:16px;background:#0b2347;color:#fff;font-size:34px;font-weight:800;display:grid;place-items:center;border-bottom:6px solid #35c3b0}
+#applogin h2{margin:0 0 8px;font-size:20px}#applogin p{margin:0 0 16px;line-height:1.6;font-size:14px}#applogin .s{color:#6B7486;font-size:12.5px;margin:14px 0 0}
+#applogin button{width:100%;font-weight:700;font-size:16px;padding:13px;border:0;border-radius:12px;background:#1a73e8;color:#fff}
+#applogin button.g2{margin-top:10px;background:#fff;color:#1a73e8;border:2px solid #1a73e8}
+@media (max-width:820px){.detail,.inside{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.brand{width:100%}.cform,dialog .two{grid-template-columns:1fr}.box{padding:16px}.draw{padding:8px 6px}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <div class="brand"><b>まどかAIラボ</b><span>社内用</span></div>
+  <nav class="tabs" aria-label="画面の切り替え">
+    <button type="button" id="tab-list" data-go="list">提案</button>
+    <button type="button" id="tab-req" data-go="req">製作依頼<span class="cnt" id="reqCnt" hidden></span></button>
+    <button type="button" id="tab-doc" data-go="doc" hidden>設備メモ</button>
+  </nav>
+  <button type="button" class="me" id="me">名前を入れる</button>
+</div></header>
+<main class="wrap" id="app"><p id="load">読み込んでいます…</p></main>
+<p class="wrap foot" id="foot">社内用です。画面の写真やデータを、社外に出さないでください。</p>
+
+<dialog id="dlgWho"><form method="dialog" id="fWho">
+  <h3>お名前と部署</h3><p class="hint">依頼・「気になる」・コメントに、この名前が付きます。この端末に覚えます。</p>
+  <label>お名前<input type="text" id="whoName" maxlength="30" required autocomplete="name"></label>
+  <label>部署<select id="whoDept"></select></label>
+  <div class="row"><button type="button" class="btn" data-close>やめる</button><button type="submit" class="btn p">決める</button></div>
+</form></dialog>
+
+<dialog id="dlgReq"><form method="dialog" id="fReq">
+  <h3 id="reqHead">製作に頼む</h3><p class="hint" id="reqSub"></p>
+  <label id="reqTitleL">作ってほしい物<input type="text" id="reqTitle" maxlength="80"></label>
+  <label id="reqUrlL">参考にしたいページのURL（あれば）<input type="url" id="reqUrl" maxlength="300" placeholder="https://"></label>
+  <div class="two"><label>使いみち<select id="reqPurpose"><option>営業サンプル</option><option>お客様への提案</option><option>展示会</option><option>社内で試したい</option><option>その他</option></select></label>
+  <label>ほしい時期<input type="text" id="reqWhen" maxlength="30" placeholder="例：1月末まで、急がない"></label></div>
+  <label>数量<input type="text" id="reqQty" maxlength="20" placeholder="例：1個、色ちがいで3個"></label>
+  <label>伝えたいこと<textarea id="reqMemo" maxlength="600" placeholder="例：○○様の受付に置く想定。社名が入る大きさにしたい"></textarea></label>
+  <p class="err" id="reqErr" role="alert"></p>
+  <div class="row"><button type="button" class="btn" data-close>やめる</button><button type="submit" class="btn go">この内容で頼む</button></div>
+</form></dialog>
+
+<dialog id="dlgUpd"><form method="dialog" id="fUpd">
+  <h3>依頼の状況を変える</h3><p class="hint" id="updSub"></p>
+  <label>状況<select id="updStatus"></select></label>
+  <label>営業への返事（あれば）<textarea id="updReply" maxlength="400" placeholder="例：在庫のアクリルで試作できます。1/20ごろ見せられます"></textarea></label>
+  <p class="err" id="updErr" role="alert"></p>
+  <div class="row"><button type="button" class="btn" data-close>やめる</button><button type="submit" class="btn p">変える</button></div>
+</form></dialog>
+
+<script>
+/* まどかAIラボアプリ：ここにあるのは画面の部品だけ。提案の中身・画像・依頼は、ログインした後にデータの出し口から読む（この端末には保存しない） */
+(function () {
+"use strict";
+var CFG = window.APP_CFG || {}, KEY = "appToken";
+var DEPTS = ["営業", "経理事務", "シルク印刷", "製版", "Mac", "レーザー", "インクジェット印刷", "シート", "UV印刷", "塗装", "裁断"];
+var $ = function (s) { return document.querySelector(s); };
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+var store = { get: function (k) { try { return localStorage.getItem(k) || ""; } catch (_) { return ""; } }, set: function (k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (_) {} } };
+
+/* ---- 通信とログイン（製作進捗表と同じ合言葉） ---- */
+function post(body) {
+  return fetch(CFG.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+    .then(function (r) { if (!r.ok) throw new Error("通信できませんでした（" + r.status + "）"); return r.json(); });
+}
+var loginWait = null, poll = null, nonce = "";
+function rnd() { var a = new Uint8Array(18); crypto.getRandomValues(a); return Array.from(a, function (x) { return "abcdefghijkmnpqrstuvwxyz23456789ABCDEFGHJKLMNPQRSTUVWXYZ"[x % 56]; }).join(""); }
+function claim() {
+  if (!nonce) return;
+  post({ fn: "claim", n: nonce }).then(function (d) { if (d.token) gotToken(d.token); }).catch(function () {});
+}
+function gotToken(t) { store.set(KEY, t); nonce = ""; clearInterval(poll); $("#applogin").hidden = true; if (loginWait) { var f = loginWait.ok; loginWait = null; f(); } }
+function startLogin(base) {
+  nonce = rnd();
+  var url = base + (base.indexOf("?") < 0 ? "?" : "&") + "app=login&n=" + nonce, w = window.open(url, "_blank");
+  if (!w) location.href = url;
+  $("#applogin-msg").textContent = "Google の画面でログインしてください。「登録しました」と出たら、その画面を閉じてこのアプリに戻ってください（「アプリに戻る」のボタンは押さなくて大丈夫です）。";
+  clearInterval(poll); poll = setInterval(claim, 2500); setTimeout(function () { clearInterval(poll); }, 15 * 60 * 1000);
+}
+function login() {
+  if (loginWait) return loginWait.p;
+  var d = $("#applogin");
+  if (!d) {
+    d = document.createElement("div"); d.id = "applogin";
+    d.innerHTML = '<div class="b"><div class="logo">案</div><h2>まどかAIラボ</h2><p>はじめに1回だけ、Google でログインします。製作進捗表と同じログインです。</p>' +
+      '<button type="button" id="applogin-go">会社のアカウント（@spmadoka.co.jp）</button><button type="button" id="applogin-gmail" class="g2">部署の Gmail（@gmail.com）</button>' +
+      '<p class="s" id="applogin-msg">押すと Google の画面が開きます。</p></div>';
+    document.body.appendChild(d);
+    $("#applogin-go").onclick = function () { startLogin(CFG.loginCo || CFG.login); };
+    $("#applogin-gmail").onclick = function () { startLogin(CFG.login); };
+  }
+  d.hidden = false;
+  var ok, p = new Promise(function (r) { ok = r; }); loginWait = { p: p, ok: ok }; return p;
+}
+document.addEventListener("visibilitychange", function () { if (!document.hidden) claim(); });
+function api(fn, arg) {
+  var go = function () {
+    return post({ fn: fn, args: [arg || {}], token: store.get(KEY) }).then(function (d) {
+      if (d.error === "login") { store.set(KEY, ""); return login().then(go); }
+      if (d.error) throw new Error(d.error);
+      return d.result;
+    });
+  };
+  return store.get(KEY) ? go() : login().then(go);
+}
+
+/* ---- 状態 ---- */
+var DATA = [], DOC = "", UPDATED = "", S = { likes: {}, comments: [], requests: [], statuses: [] };
+var F = { month: "all", aud: "all", tech: "all", rs: "all" }, thumbs = {}, imgs = {}, busy = false;
+function me() { try { return JSON.parse(store.get("labWho") || "null"); } catch (_) { return null; } }
+function fmt(ms) { var d = new Date(Number(ms)); return (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+function reqOf(id) { return S.requests.filter(function (r) { return r.card === id; }); }
+function cmOf(id) { return S.comments.filter(function (c) { return c.card === id; }); }
+function uniq(a) { return a.filter(function (v, i) { return v && a.indexOf(v) === i; }); }
+
+/* ---- 画像（ログイン後に取りに行き、メモリにだけ置く） ---- */
+function fillImages() {
+  var need = [];
+  document.querySelectorAll("img[data-th]").forEach(function (el) { var id = el.dataset.th; if (thumbs[id]) el.src = thumbs[id]; else if (need.indexOf(id) < 0) need.push(id); });
+  var el = $("img[data-full]");
+  if (el) { var id = el.dataset.full;
+    if (imgs[id]) el.src = imgs[id];
+    else { if (thumbs[id]) el.src = thumbs[id]; api("labImg", { id: id }).then(function (u) { if (u) { imgs[id] = u; var e = $('img[data-full="' + id + '"]'); if (e) e.src = u; } }).catch(function () {}); } }
+  var next = function () {
+    var part = need.splice(0, 12); if (!part.length) return;
+    api("labThumbs", { ids: part }).then(function (m) { Object.assign(thumbs, m);
+      document.querySelectorAll("img[data-th]").forEach(function (e) { if (!e.getAttribute("src") && thumbs[e.dataset.th]) e.src = thumbs[e.dataset.th]; }); next(); }).catch(function () {});
+  };
+  next();
+}
+
+/* ---- 画面 ---- */
+function chips(label, key, values) {
+  return '<div class="frow"><span>' + label + "</span>" + [["all", "すべて"]].concat(values.map(function (v) { return [v, v]; })).map(function (a) {
+    return '<button type="button" class="chip" data-f="' + key + '" data-v="' + esc(a[0]) + '" aria-pressed="' + (F[key] === a[0]) + '">' + esc(a[1]) + "</button>"; }).join("") + "</div>";
+}
+function badges(c) {
+  var n = reqOf(c.id).length, l = (S.likes[c.id] || []).length, m = cmOf(c.id).length;
+  return (n ? '<span class="tag rq">依頼 ' + n + "</span>" : "") + (l ? '<span class="tag lk">気になる ' + l + "</span>" : "") + (m ? '<span class="tag">コメント ' + m + "</span>" : "");
+}
+function listView() {
+  var items = DATA.filter(function (c) { return (F.month === "all" || c.month === F.month) && (F.aud === "all" || c.aud === F.aud) && (F.tech === "all" || c.techName === F.tech); });
+  return '<div class="head"><h1>まどかの加工技術をPRできる、自社商品の案</h1><p>営業の方へ：「これを作ってほしい」と思った案を開いて、製作に頼んでください。載っていない物も「製作依頼」から頼めます。</p></div>' +
+    '<div class="filters">' + chips("月", "month", uniq(DATA.map(function (c) { return c.month; }))) + chips("売り先", "aud", uniq(DATA.map(function (c) { return c.aud; }))) + chips("技術", "tech", uniq(DATA.map(function (c) { return c.techName; }))) + "</div>" +
+    (items.length ? '<div class="grid">' + items.map(function (c) {
+      return '<button type="button" class="card" data-tech="' + esc(c.tech) + '" data-open="' + c.id + '"><img data-th="' + c.id + '" alt="' + esc(c.alt) + '" width="520" height="390">' +
+        '<span class="b"><span class="no">' + esc(c.month) + " <b>No." + c.id.slice(-2) + "</b></span><h3>" + esc(c.title) + '</h3><span class="meta"><span class="tag">' + esc(c.aud) + '</span><span class="tag">' + esc(c.techName) + "</span>" +
+        (c.foil ? '<span class="tag foil">箔（設備検討中）</span>' : "") + badges(c) + "</span></span></button>"; }).join("") + "</div>"
+      : '<p class="empty">この条件の案はまだありません。絞り込みを「すべて」に戻してください。</p>');
+}
+function dept(d) { return /要確認/.test(d) ? '<span class="q">担当部署 要確認</span>' : esc(d); }
+function reqCard(r, withTitle) {
+  var c = DATA.filter(function (x) { return x.id === r.card; })[0];
+  return '<div class="rq" data-s="' + esc(r.status) + '">' + (withTitle ? "<h4>" + esc(r.title) + "</h4>" : "") +
+    '<p class="m"><span class="st">' + esc(r.status) + "</span>" + esc(r.who) + (r.dept ? "（" + esc(r.dept) + "）" : "") + "　" + fmt(r.at) + "</p>" +
+    '<p class="m">' + [r.purpose && "使いみち：" + esc(r.purpose), r.when && "時期：" + esc(r.when), r.qty && "数量：" + esc(r.qty)].filter(Boolean).join("　") + "</p>" +
+    (r.memo ? '<p class="memo">' + esc(r.memo) + "</p>" : "") + (r.url ? '<p class="m">参考：<a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.url) + "</a></p>" : "") +
+    (r.reply || r.by ? '<p class="rep"><b>製作から（' + esc(r.by) + "　" + fmt(r.upd) + "）</b>\n" + esc(r.reply || "状況を「" + r.status + "」にしました") + "</p>" : "") +
+    '<div class="act">' + (withTitle && c ? '<button type="button" data-open="' + c.id + '">この案を見る</button>' : "") + '<button type="button" data-upd="' + esc(r.id) + '">状況を変える（製作の方）</button></div></div>';
+}
+function detailView(c) {
+  var i = DATA.indexOf(c), prev = DATA[i - 1], next = DATA[i + 1], w = me(), likers = S.likes[c.id] || [], mine = !!(w && likers.indexOf(w.name) >= 0), rq = reqOf(c.id), cms = cmOf(c.id);
+  return '<button type="button" class="back" data-go="list">← 案の一覧へ</button><article class="detail" data-tech="' + esc(c.tech) + '">' +
+    '<figure class="ph"><img data-full="' + c.id + '" alt="' + esc(c.alt) + '" width="1200" height="900"><figcaption class="cap">AIによるイメージ図です。実際の製品とは異なる場合があります。</figcaption></figure>' +
+    '<div><p class="no">' + esc(c.month) + " <b>No." + c.id.slice(-2) + "</b></p><h2>" + esc(c.title) + '</h2><p>' + esc(c.text) + "</p>" +
+    '<div class="meta" style="margin-top:12px"><span class="tag">' + esc(c.aud) + "</span>" + c.tags.map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("") + "</div>" +
+    '<div class="nav"><button type="button" class="btn go" data-req="' + c.id + '">これを作ってほしい（製作に頼む）</button></div>' +
+    '<div class="nav">' + (prev ? '<button type="button" class="btn" data-open="' + prev.id + '">← 前の案</button>' : "") + (next ? '<button type="button" class="btn" data-open="' + next.id + '">次の案 →</button>' : "") + "</div></div></article>" +
+    '<section class="box" style="--t:var(--go)"><h3>この案への製作依頼（' + rq.length + "件）</h3>" + (rq.length ? rq.map(function (r) { return reqCard(r, false); }).join("") : '<p class="hint">まだ依頼はありません。</p>') + "</section>" +
+    '<section class="box"><h3>社内の反応</h3><div class="likerow"><button type="button" class="like" data-like="' + c.id + '" aria-pressed="' + mine + '">' + (mine ? "気になる ✓" : "気になる") + (likers.length ? "　" + likers.length : "") + '</button><span class="who">' + (likers.length ? esc(likers.join("、")) : "まだ誰も押していません") + "</span></div>" +
+    "<div>" + (cms.length ? cms.map(function (x) { return '<div class="cm"><div class="nm">' + esc(x.who) + (x.dept ? "（" + esc(x.dept) + "）" : "") + "<span>" + fmt(x.at) + "</span></div><p>" + esc(x.text) + "</p>" + (w && w.name === x.who ? '<button type="button" data-del="' + esc(x.id) + '">消す</button>' : "") + "</div>"; }).join("") : '<p class="hint">まだコメントはありません。製作の方は「これなら在庫の材料でできる」などを一言どうぞ。</p>') + "</div>" +
+    '<form class="cform" id="cform" data-card="' + c.id + '"><label class="hint">コメント（400文字まで）<textarea id="ctext" maxlength="400"></textarea></label><button type="submit" class="btn p">コメントする</button></form></section>' +
+    '<section class="box inside" data-tech="' + esc(c.tech) + '"><div><h3>意匠図</h3><div class="draw">' + c.svg + '</div><dl class="kv"><dt>寸法</dt><dd>' + esc(c.size) + "</dd><dt>数量</dt><dd>" + esc(c.qty) + "</dd></dl></div>" +
+    '<div><h3>製作仕様</h3><ul class="spec">' + c.spec.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul></div>" +
+    '<div class="full"><h3>工程と担当部署</h3><div class="tw"><table><tr><th>No.</th><th>工程</th><th>担当部署</th><th>機械</th><th>作業内容</th></tr>' + c.steps.map(function (s, n) { return "<tr><td>" + (n + 1) + "</td><td>" + esc(s.proc) + "</td><td>" + dept(s.dept) + "</td><td>" + esc(s.machine) + "</td><td>" + esc(s.work) + "</td></tr>"; }).join("") + "</table></div></div>" +
+    '<div class="full"><h3>必要な材料</h3><div class="tw"><table><tr><th>材料</th><th>仕様</th><th>数量</th><th>調達</th></tr>' + c.mats.map(function (m) { return "<tr><td>" + esc(m.name) + "</td><td>" + esc(m.spec) + "</td><td>" + esc(m.qty) + "</td><td>" + esc(m.src) + "</td></tr>"; }).join("") + "</table></div></div>" +
+    '<div class="full"><h3>確認が必要なこと</h3><ul class="notes">' + c.notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul></div>" +
+    '<p class="full warn">AIが出した案です。寸法・材料・工程はすべて仮。「担当部署 要確認」は現場で担当を決めてください。</p></section>';
+}
+function reqView() {
+  var list = S.requests.filter(function (r) { return F.rs === "all" || r.status === F.rs; });
+  return '<div class="head"><h1>製作依頼</h1><p>営業から製作への「これを作って」の一覧です。製作の方は、状況を変えて返事を書いてください。</p></div>' +
+    '<div class="nav" style="margin:12px 0 4px"><button type="button" class="btn go" data-req="">載っていない物を頼む</button></div>' +
+    '<div class="filters">' + chips("状況", "rs", S.statuses) + "</div>" +
+    (list.length ? '<div class="rlist">' + list.map(function (r) { return reqCard(r, true); }).join("") + "</div>" : '<p class="empty">' + (S.requests.length ? "この状況の依頼はありません。" : "まだ依頼はありません。案を開いて「これを作ってほしい」を押すと、ここに並びます。") + "</p>");
+}
+function render() {
+  var h = location.hash.slice(1) || "list", card = DATA.filter(function (c) { return "p-" + c.id === h; })[0];
+  $("#app").innerHTML = card ? detailView(card) : h === "req" ? reqView() : h === "doc" && DOC ? '<div class="head"><h1>設備メモ</h1></div><div class="doc">' + DOC + "</div>" : listView();
+  ["list", "req", "doc"].forEach(function (t) { $("#tab-" + t).removeAttribute("aria-current"); });
+  $("#tab-" + (h === "req" ? "req" : h === "doc" && DOC ? "doc" : "list")).setAttribute("aria-current", "page");
+  $("#tab-doc").hidden = !DOC;
+  var open = S.requests.filter(function (r) { return r.status === "依頼中"; }).length; $("#reqCnt").hidden = !open; $("#reqCnt").textContent = open;
+  var w = me(); $("#me").textContent = w ? w.name + (w.dept ? "（" + w.dept + "）" : "") : "名前を入れる";
+  $("#foot").textContent = "社内用です。画面の写真やデータを、社外に出さないでください。" + (UPDATED ? "　案の更新：" + UPDATED : "");
+  fillImages();
+}
+function go(h) { if (location.hash.slice(1) === h) render(); else location.hash = h; window.scrollTo(0, 0); }
+
+/* ---- 書き込み ---- */
+function askWho() {
+  var w = me(); if (w && w.name) return Promise.resolve(w);
+  return new Promise(function (res) { whoDone = res; openWho(); });
+}
+var whoDone = null;
+function openWho() { var w = me() || {}; $("#whoName").value = w.name || ""; $("#whoDept").value = w.dept || DEPTS[0]; $("#dlgWho").showModal(); }
+function write(fn, arg, errEl) {
+  if (busy) return Promise.resolve(false);
+  busy = true;
+  return api(fn, arg).then(function (st) { S = st; busy = false; return true; }, function (e) { busy = false; var m = navigator.onLine ? e.message : "インターネットにつながっていません"; if (errEl) errEl.textContent = m; else alert(m); return false; });
+}
+var reqCardId = "", updId = "";
+function openReq(id) {
+  askWho().then(function (w) {
+    var c = DATA.filter(function (x) { return x.id === id; })[0]; reqCardId = c ? c.id : "";
+    $("#reqHead").textContent = c ? "これを作ってほしい" : "載っていない物を頼む";
+    $("#reqSub").textContent = (c ? "「" + c.title + "」を製作に頼みます。" : "作ってほしい物を、言葉で書いてください。参考のページがあればURLも。") + "　依頼する人：" + w.name + (w.dept ? "（" + w.dept + "）" : "");
+    $("#reqTitleL").hidden = !!c; $("#reqUrlL").hidden = !!c; $("#reqTitle").value = c ? c.title : ""; $("#reqUrl").value = "";
+    ["reqWhen", "reqQty", "reqMemo"].forEach(function (k) { $("#" + k).value = ""; }); $("#reqErr").textContent = ""; $("#dlgReq").showModal();
+  });
+}
+function openUpd(id) {
+  askWho().then(function (w) {
+    var r = S.requests.filter(function (x) { return x.id === id; })[0]; if (!r) return; updId = id;
+    $("#updSub").textContent = "「" + r.title + "」（" + r.who + "さんの依頼）　変える人：" + w.name;
+    $("#updStatus").innerHTML = S.statuses.map(function (s) { return "<option" + (s === r.status ? " selected" : "") + ">" + esc(s) + "</option>"; }).join("");
+    $("#updReply").value = r.reply || ""; $("#updErr").textContent = ""; $("#dlgUpd").showModal();
+  });
+}
+document.addEventListener("submit", function (e) {
+  var id = e.target.id; if (["fWho", "fReq", "fUpd", "cform"].indexOf(id) < 0) return; e.preventDefault();
+  if (id === "fWho") {
+    var n = $("#whoName").value.trim(); if (!n) return;
+    store.set("labWho", JSON.stringify({ name: n, dept: $("#whoDept").value })); $("#dlgWho").close(); render();
+    if (whoDone) { var f = whoDone; whoDone = null; f(me()); }
+  } else if (id === "fReq") {
+    var w = me(), t = $("#reqTitle").value.trim(); if (!t) { $("#reqErr").textContent = "作ってほしい物を入れてください"; return; }
+    write("labRequest", { card: reqCardId, title: t, who: w.name, dept: w.dept, purpose: $("#reqPurpose").value, when: $("#reqWhen").value, qty: $("#reqQty").value, memo: $("#reqMemo").value, url: $("#reqUrl").value }, $("#reqErr"))
+      .then(function (ok) { if (ok) { $("#dlgReq").close(); if (reqCardId) render(); else go("req"); } });
+  } else if (id === "fUpd") {
+    write("labRequestUpdate", { id: updId, status: $("#updStatus").value, reply: $("#updReply").value, who: me().name }, $("#updErr")).then(function (ok) { if (ok) { $("#dlgUpd").close(); render(); } });
+  } else {
+    var text = $("#ctext").value.trim(), card = e.target.dataset.card; if (!text) return;
+    askWho().then(function (w) { return write("labComment", { card: card, who: w.name, dept: w.dept, text: text }); }).then(function (ok) { if (ok) render(); });
+  }
+});
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return; var d = b.dataset;
+  if (d.close !== undefined) { b.closest("dialog").close(); whoDone = null; }
+  else if (d.go) go(d.go);
+  else if (d.open) go("p-" + d.open);
+  else if (d.f) { F[d.f] = d.v; render(); }
+  else if (b.id === "me") openWho();
+  else if (d.req !== undefined) openReq(d.req);
+  else if (d.upd) openUpd(d.upd);
+  else if (d.like) askWho().then(function (w) { return write("labLike", { card: d.like, who: w.name, on: (S.likes[d.like] || []).indexOf(w.name) < 0 }); }).then(function (ok) { if (ok) render(); });
+  else if (d.del) write("labCommentDel", { id: d.del, who: (me() || {}).name }).then(function (ok) { if (ok) render(); });
+});
+addEventListener("hashchange", render);
+$("#whoDept").innerHTML = DEPTS.map(function (x) { return "<option>" + x + "</option>"; }).join("");
+
+/* ---- はじめ ---- */
+function load() {
+  api("labData").then(function (r) {
+    DATA = (r.data && r.data.cards) || []; DOC = (r.data && r.data.doc) || ""; UPDATED = (r.data && r.data.updated) || ""; S = r.state || S; render();
+  }).catch(function (e) { $("#app").innerHTML = '<p id="load">' + esc(navigator.onLine ? "読み込めませんでした：" + e.message : "インターネットにつながっていません。つながったら自動で読み直します。") + '</p><p style="text-align:center"><button type="button" class="btn p" onclick="location.reload()">読み直す</button></p>'; });
+}
+addEventListener("online", function () { if (!DATA.length) load(); });
+document.addEventListener("visibilitychange", function () { if (!document.hidden && DATA.length && store.get(KEY)) api("labState").then(function (st) { S = st; if (!document.querySelector("dialog[open]") && !(($("#ctext") || {}).value)) render(); }).catch(function () {}); });
+if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+load();
+})();
+</script>
+</body>
+</html>
