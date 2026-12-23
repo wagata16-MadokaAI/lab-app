@@ -121,6 +121,11 @@ dialog label{display:grid;gap:2px;font-size:.85rem;font-weight:700}
 dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 dialog .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
 .err{color:#c2300a;font-size:.88rem;font-weight:700}
+.cardw{display:flex;flex-direction:column;min-width:0}.cardw .card{flex:1;border-radius:0}
+.pick{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 16px;background:var(--surface);border-top:1px solid var(--line);border-radius:0 0 10px 10px;font-weight:700;font-size:.92rem;cursor:pointer}
+.pick input{width:22px;height:22px;margin:0;accent-color:var(--go);flex:none}.pick:has(input:checked){background:var(--warn-bg)}
+.pickbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bar);color:var(--bar-ink);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;box-shadow:0 -4px 16px rgba(0,0,0,.25)}
+.pickbar .btn{color:var(--ink)}.pickbar .btn.go{color:#fff}.pickbar p{flex-basis:100%;text-align:center;font-size:.82rem;color:var(--bar-soft)}body.picking{padding-bottom:150px}
 .foot{color:var(--ink-soft);font-size:.8rem;padding-bottom:32px}
 #load{padding:60px 0;color:var(--ink-soft);text-align:center}
 #applogin[hidden]{display:none!important}
@@ -145,6 +150,8 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin
 </div></header>
 <main class="wrap" id="app"><p id="load">読み込んでいます…</p></main>
 <p class="wrap foot" id="foot">社内用です。画面の写真やデータを、社外に出さないでください。</p>
+
+<div class="pickbar" id="pickbar" hidden role="region" aria-label="選んだ案"><b id="pickN"></b><button type="button" class="btn go" id="pickDl">意匠図データ（.ai）をダウンロード</button><button type="button" class="btn" id="pickClr">選択をやめる</button><p id="pickMsg" role="status"></p></div>
 
 <dialog id="dlgWho"><form method="dialog" id="fWho">
   <h3>お名前と部署</h3><p class="hint">依頼・「気になる」・コメントに、この名前が付きます。この端末に覚えます。</p>
@@ -265,12 +272,12 @@ function badges(c) {
 }
 function listView() {
   var items = DATA.filter(function (c) { return (F.month === "all" || c.month === F.month) && (F.aud === "all" || c.aud === F.aud) && (F.tech === "all" || c.techName === F.tech); });
-  return '<div class="head"><h1>まどかの加工技術をPRできる、自社商品の案</h1><p>営業の方へ：「これを作ってほしい」と思った案を開いて、製作に頼んでください。載っていない物も「製作依頼」から頼めます。</p></div>' +
+  return '<div class="head"><h1>まどかの加工技術をPRできる、自社商品の案</h1><p>営業の方へ：「これを作ってほしい」と思った案を開いて、製作に頼んでください。載っていない物も「製作依頼」から頼めます。</p><p>「作ってみたい」にチェックを入れると、意匠図の出力データ（Illustrator の .ai）をまとめてダウンロードできます。</p></div>' +
     '<div class="filters">' + chips("月", "month", uniq(DATA.map(function (c) { return c.month; }))) + chips("売り先", "aud", uniq(DATA.map(function (c) { return c.aud; }))) + chips("技術", "tech", uniq(DATA.map(function (c) { return c.techName; }))) + "</div>" +
     (items.length ? '<div class="grid">' + items.map(function (c) {
-      return '<button type="button" class="card" data-tech="' + esc(c.tech) + '" data-open="' + c.id + '"><img data-th="' + c.id + '" alt="' + esc(c.alt) + '" width="520" height="390">' +
+      return '<div class="cardw"><button type="button" class="card" data-tech="' + esc(c.tech) + '" data-open="' + c.id + '"><img data-th="' + c.id + '" alt="' + esc(c.alt) + '" width="520" height="390">' +
         '<span class="b"><span class="no">' + esc(c.month) + " <b>No." + c.id.slice(-2) + "</b></span><h3>" + esc(c.title) + '</h3><span class="meta"><span class="tag">' + esc(c.aud) + '</span><span class="tag">' + esc(c.techName) + "</span>" +
-        (c.foil ? '<span class="tag foil">箔</span>' : "") + badges(c) + "</span></span></button>"; }).join("") + "</div>"
+        (c.foil ? '<span class="tag foil">箔</span>' : "") + badges(c) + "</span></span></button>" + (c.ai ? '<label class="pick"><input type="checkbox" data-pick="' + c.id + '"' + (PICK.indexOf(c.id) >= 0 ? " checked" : "") + ">作ってみたい（選ぶ）</label>" : "") + "</div>"; }).join("") + "</div>"
       : '<p class="empty">この条件の案はまだありません。絞り込みを「すべて」に戻してください。</p>');
 }
 function dept(d) { return /要確認/.test(d) ? '<span class="q">担当部署 要確認</span>' : esc(d); }
@@ -289,7 +296,7 @@ function detailView(c) {
     '<figure class="ph"><img data-full="' + c.id + '" alt="' + esc(c.alt) + '" width="1200" height="900"><figcaption class="cap">AIによるイメージ図です。実際の製品とは異なる場合があります。</figcaption></figure>' +
     '<div><p class="no">' + esc(c.month) + " <b>No." + c.id.slice(-2) + "</b></p><h2>" + esc(c.title) + '</h2><p>' + esc(c.text) + "</p>" +
     '<div class="meta" style="margin-top:12px"><span class="tag">' + esc(c.aud) + "</span>" + c.tags.map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("") + "</div>" +
-    '<div class="nav"><button type="button" class="btn go" data-req="' + c.id + '">これを作ってほしい（製作に頼む）</button></div>' +
+    '<div class="nav"><button type="button" class="btn go" data-req="' + c.id + '">これを作ってほしい（製作に頼む）</button>' + (c.ai ? '<button type="button" class="btn" data-ai="' + c.id + '">意匠図データ（.ai）をダウンロード</button>' : "") + "</div>" + (c.ai ? '<p class="hint" id="aiMsg" role="status">原寸・CMYK、カット線や印刷範囲をレイヤーで分けた Illustrator データです。寸法と形は仮なので、出力の前に担当部署で確認してください。</p>' : "") +
     '<div class="nav">' + (prev ? '<button type="button" class="btn" data-open="' + prev.id + '">← 前の案</button>' : "") + (next ? '<button type="button" class="btn" data-open="' + next.id + '">次の案 →</button>' : "") + "</div></div></article>" +
     '<section class="box" style="--t:var(--go)"><h3>この案への製作依頼（' + rq.length + "件）</h3>" + (rq.length ? rq.map(function (r) { return reqCard(r, false); }).join("") : '<p class="hint">まだ依頼はありません。</p>') + "</section>" +
     '<section class="box"><h3>社内の反応</h3><div class="likerow"><button type="button" class="like" data-like="' + c.id + '" aria-pressed="' + mine + '">' + (mine ? "気になる ✓" : "気になる") + (likers.length ? "　" + likers.length : "") + '</button><span class="who">' + (likers.length ? esc(likers.join("、")) : "まだ誰も押していません") + "</span></div>" +
@@ -322,6 +329,44 @@ function render() {
   fillImages();
 }
 function go(h) { if (location.hash.slice(1) === h) render(); else location.hash = h; window.scrollTo(0, 0); }
+
+/* ---- 意匠図の出力データ（.ai）：選んだ案をダウンロードする。2件以上は1つの zip にまとめる ---- */
+var PICK = [], aiBusy = false;
+function drawPick() {
+  $("#pickbar").hidden = !PICK.length; document.body.classList.toggle("picking", !!PICK.length);
+  $("#pickN").textContent = PICK.length + "件を選んでいます"; $("#pickMsg").textContent = "";
+}
+function aiName(c) { return "AIラボ_" + c.id.slice(0, 7) + "_No" + c.id.slice(-2) + "_" + c.title.replace(/[\\\/:*?"<>|\s]+/g, "_").slice(0, 40) + ".ai"; }
+function bytes(b64) { var s = atob(b64), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+function crc32(a) { var c = -1; for (var i = 0; i < a.length; i++) { c ^= a[i]; for (var k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xEDB88320 : c >>> 1; } return (c ^ -1) >>> 0; }
+function zip(files) { // 圧縮なしの zip（.ai は中で圧縮済み）
+  var out = [], dir = [], at = 0, d = new Date();
+  var tm = d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1, dt = (d.getFullYear() - 1980) << 9 | (d.getMonth() + 1) << 5 | d.getDate();
+  var rec = function (a) { var b = new Uint8Array(a.reduce(function (n, x) { return n + x[1]; }, 0)), p = 0; a.forEach(function (x) { for (var i = 0; i < x[1]; i++) b[p++] = Math.floor(x[0] / Math.pow(256, i)) & 255; }); return b; };
+  files.forEach(function (f) {
+    var n = new TextEncoder().encode(f.name), h = [[20, 2], [0x800, 2], [0, 2], [tm, 2], [dt, 2], [crc32(f.data), 4], [f.data.length, 4], [f.data.length, 4], [n.length, 2], [0, 2]];
+    out.push(rec([[0x04034b50, 4]].concat(h)), n, f.data);
+    dir.push(rec([[0x02014b50, 4], [20, 2]].concat(h, [[0, 2], [0, 2], [0, 2], [0, 4], [at, 4]])), n); at += 30 + n.length + f.data.length;
+  });
+  var size = dir.reduce(function (n, x) { return n + x.length; }, 0);
+  return new Blob(out.concat(dir, [rec([[0x06054b50, 4], [0, 2], [0, 2], [files.length, 2], [files.length, 2], [size, 4], [at, 4], [0, 2]])]), { type: "application/zip" });
+}
+function save(blob, name) { var a = document.createElement("a"), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }
+function getAi(ids, msgSel) {
+  if (aiBusy || !ids.length) return; aiBusy = true;
+  var files = [], say = function (t) { var e = $(msgSel); if (e) e.textContent = t; };
+  var cards = ids.map(function (id) { return DATA.filter(function (c) { return c.id === id; })[0]; }).filter(Boolean);
+  cards.reduce(function (p, c, i) { return p.then(function () { say("用意しています…（" + (i + 1) + "／" + cards.length + "件）"); return api("labAi", { id: c.id }); }).then(function (b) { files.push({ name: aiName(c), data: bytes(b) }); }); }, Promise.resolve())
+    .then(function () {
+      if (files.length === 1) save(new Blob([files[0].data], { type: "application/postscript" }), files[0].name);
+      else save(zip(files), "AIラボ_意匠図データ_" + files.length + "件.zip");
+      say("ダウンロードしました。寸法と形は仮です。出力の前に担当部署で確認してください。");
+    }).catch(function (e) { say("ダウンロードできませんでした：" + (navigator.onLine ? e.message : "インターネットにつながっていません")); }).then(function () { aiBusy = false; });
+}
+document.addEventListener("change", function (e) {
+  var id = e.target.dataset && e.target.dataset.pick; if (!id) return;
+  PICK = PICK.filter(function (x) { return x !== id; }); if (e.target.checked) PICK.push(id); drawPick();
+});
 
 /* ---- 書き込み ---- */
 function askWho() {
@@ -377,6 +422,9 @@ document.addEventListener("click", function (e) {
   else if (d.open) go("p-" + d.open);
   else if (d.f) { F[d.f] = d.v; render(); }
   else if (b.id === "me") openWho();
+  else if (d.ai) getAi([d.ai], "#aiMsg");
+  else if (b.id === "pickDl") getAi(PICK.slice(), "#pickMsg");
+  else if (b.id === "pickClr") { PICK = []; drawPick(); document.querySelectorAll("input[data-pick]").forEach(function (x) { x.checked = false; }); }
   else if (d.req !== undefined) openReq(d.req);
   else if (d.upd) openUpd(d.upd);
   else if (d.like) askWho().then(function (w) { return write("labLike", { card: d.like, who: w.name, on: (S.likes[d.like] || []).indexOf(w.name) < 0 }); }).then(function (ok) { if (ok) render(); });
